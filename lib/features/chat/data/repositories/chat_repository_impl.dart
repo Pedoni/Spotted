@@ -30,6 +30,11 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
+  Future<void> leaveChat(String chatId) {
+    return guardFailures(() => _dataSource.leaveChat(chatId));
+  }
+
+  @override
   Future<int> getUnreadChatsCount() {
     return guardFailures(_dataSource.getUnreadChatsCount);
   }

@@ -18,6 +18,7 @@ class ChatSummary extends Equatable {
     this.kind = ChatKind.spot,
     this.lastMessageKind,
     this.unread = false,
+    this.closed = false,
     this.otherUsername,
     this.lastMessage,
     this.lastMessageAt,
@@ -56,6 +57,10 @@ class ChatSummary extends Equatable {
   /// chat.
   final bool unread;
 
+  /// L'altra persona è uscita dalla chat: non si può più scrivere (i vecchi
+  /// messaggi restano). Solo per le chat tra persone.
+  final bool closed;
+
   bool get isChannelChat => kind == ChatKind.channel;
 
   /// Stato dopo che l'autore ha rivelato la sua identità.
@@ -75,6 +80,7 @@ class ChatSummary extends Equatable {
     kind: kind,
     lastMessageKind: lastMessageKind,
     unread: unread,
+    closed: closed,
   );
 
   /// Stato dopo che l'utente ha letto la chat.
@@ -94,6 +100,7 @@ class ChatSummary extends Equatable {
     kind: kind,
     lastMessageKind: lastMessageKind,
     unread: unread,
+    closed: closed,
   );
 
   @override
@@ -113,5 +120,6 @@ class ChatSummary extends Equatable {
     kind,
     lastMessageKind,
     unread,
+    closed,
   ];
 }

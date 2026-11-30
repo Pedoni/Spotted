@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotted/core/error/failure.dart';
 import 'package:spotted/features/admin/domain/entities/admin_action.dart';
+import 'package:spotted/features/admin/domain/entities/admin_report.dart';
 import 'package:spotted/features/reports/domain/entities/report_kind.dart';
 import 'package:spotted/features/reports/domain/entities/report_reason.dart';
 import 'package:spotted/features/reports/presentation/widgets/report_skeletons.dart';
@@ -158,6 +159,50 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Evento eliminato'), findsOneWidget);
+    });
+
+    testWidgets('un messaggio: niente titolo, si può solo eliminare', (
+      tester,
+    ) async {
+      final report = makeAdminReport(1, kind: ReportKind.message);
+      await openPanel(
+        tester,
+        repository: FakeAdminRepository(
+          admin: true,
+          reports: [
+            AdminReport(
+              id: report.id,
+              kind: ReportKind.message,
+              spotTitle: '',
+              content: 'Testo del messaggio',
+              reason: report.reason,
+              createdAt: report.createdAt,
+              channelName: report.channelName,
+              channelSlug: report.channelSlug,
+            ),
+          ],
+        ),
+      );
+
+      expect(
+        find.textContaining('Segnalazione su un messaggio'),
+        findsOneWidget,
+      );
+      expect(find.text('Testo del messaggio'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Nascondi'), findsNothing);
+
+      await tester.tap(find.text('Rimuovi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Eliminare il messaggio?'), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Rimuovi'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Messaggio eliminato'), findsOneWidget);
     });
 
     testWidgets('motivo, dettagli e numero di segnalazioni', (tester) async {

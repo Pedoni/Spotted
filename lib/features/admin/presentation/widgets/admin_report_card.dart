@@ -32,11 +32,13 @@ class AdminReportCard extends StatelessWidget {
       ReportKind.comment => l10n.reportOnComment,
       ReportKind.news => l10n.reportOnNews,
       ReportKind.event => l10n.reportOnEvent,
+      ReportKind.message => l10n.reportOnMessage,
     };
     final canHide =
         !report.contentHidden &&
         report.kind != ReportKind.news &&
-        report.kind != ReportKind.event;
+        report.kind != ReportKind.event &&
+        report.kind != ReportKind.message;
     final canRemove = report.kind != ReportKind.comment;
     final date = formatDateTime(context, report.createdAt);
     final callback = busy ? null : onAct;
@@ -70,8 +72,10 @@ class AdminReportCard extends StatelessWidget {
               Text(report.details!, style: theme.textTheme.bodySmall),
             ],
             const SizedBox(height: 8),
-            Text(report.spotTitle, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
+            if (report.spotTitle.isNotEmpty) ...[
+              Text(report.spotTitle, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 4),
+            ],
             Text(report.content),
             const SizedBox(height: 4),
             Wrap(

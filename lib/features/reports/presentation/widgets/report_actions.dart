@@ -70,6 +70,23 @@ Future<void> reportEventFlow(
   );
 }
 
+/// Segnala un messaggio di una chat: chiede il motivo, invia e conferma con un
+/// messaggio.
+Future<void> reportMessageFlow(
+  BuildContext context,
+  WidgetRef ref,
+  String messageId,
+) {
+  return _report(
+    context,
+    (draft) => ref.read(reportMessageUseCaseProvider)(
+      messageId: messageId,
+      reason: draft.reason,
+      details: draft.details,
+    ),
+  );
+}
+
 Future<void> _report(
   BuildContext context,
   Future<void> Function(ReportDraft draft) send,

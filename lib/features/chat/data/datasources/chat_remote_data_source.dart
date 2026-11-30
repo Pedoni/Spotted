@@ -50,6 +50,16 @@ class ChatRemoteDataSource {
     );
   }
 
+  /// L'RPC restituisce `false` se la chat non esiste, non è dell'utente o è
+  /// già stata lasciata.
+  Future<void> leaveChat(String chatId) async {
+    final left = await _client.rpc<bool>(
+      'leave_chat',
+      params: {'p_chat_id': chatId},
+    );
+    if (!left) throw const NotFoundFailure();
+  }
+
   Future<int> getUnreadChatsCount() async {
     final count = await _client.rpc<int>('unread_chats_count');
     return count;

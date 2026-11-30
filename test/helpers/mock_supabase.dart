@@ -150,9 +150,11 @@ Map<String, dynamic> chatRow(
   String? lastMessage,
   bool? lastMessageIsMine,
   bool? unread,
+  bool? closed,
 }) {
   return {
     'unread': ?unread,
+    'closed': ?closed,
     'id': id,
     'spot_id': 's1',
     'spot_title': 'Ombrello perso',

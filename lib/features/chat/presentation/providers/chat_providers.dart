@@ -11,6 +11,7 @@ import 'package:spotted/features/chat/domain/usecases/get_chat_messages.dart';
 import 'package:spotted/features/chat/domain/usecases/get_chats.dart';
 import 'package:spotted/features/chat/domain/usecases/get_unread_chats_count.dart';
 import 'package:spotted/features/chat/domain/usecases/is_spot_author.dart';
+import 'package:spotted/features/chat/domain/usecases/leave_chat.dart';
 import 'package:spotted/features/chat/domain/usecases/mark_chat_read.dart';
 import 'package:spotted/features/chat/domain/usecases/reveal_identity.dart';
 import 'package:spotted/features/chat/domain/usecases/send_message.dart';
@@ -40,6 +41,11 @@ StartChat startChatUseCase(Ref ref) {
 @riverpod
 StartChannelChat startChannelChatUseCase(Ref ref) {
   return StartChannelChat(ref.watch(chatRepositoryProvider));
+}
+
+@riverpod
+LeaveChat leaveChatUseCase(Ref ref) {
+  return LeaveChat(ref.watch(chatRepositoryProvider));
 }
 
 @riverpod
@@ -168,6 +174,16 @@ class ChatActions extends _$ChatActions {
     final chatId = await ref.read(startChannelChatUseCaseProvider)(channelId);
     if (ref.mounted) ref.invalidate(chatsFeedProvider);
     return chatId;
+  }
+
+  /// Esce dalla chat e aggiorna l'elenco e il numero sull'icona. Se fallisce
+  /// rilancia l'errore e non cambia niente.
+  Future<void> leave(String chatId) async {
+    await ref.read(leaveChatUseCaseProvider)(chatId);
+    if (!ref.mounted) return;
+    ref
+      ..invalidate(unreadChatsProvider)
+      ..invalidate(chatsFeedProvider);
   }
 
   /// L'autore mostra il suo username. Non si può annullare. Se fallisce

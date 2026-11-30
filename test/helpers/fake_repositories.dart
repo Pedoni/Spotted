@@ -949,6 +949,8 @@ class FakeReportsRepository implements ReportsRepository {
   final newsCalls = <({String newsId, ReportReason reason, String? details})>[];
   final eventCalls =
       <({String eventId, ReportReason reason, String? details})>[];
+  final messageCalls =
+      <({String messageId, ReportReason reason, String? details})>[];
   final listCalls = <({String channelId, int offset, int limit})>[];
   final resolveCalls = <({String reportId, ReportResolution resolution})>[];
 
@@ -993,6 +995,16 @@ class FakeReportsRepository implements ReportsRepository {
   }
 
   @override
+  Future<void> reportMessage({
+    required String messageId,
+    required ReportReason reason,
+    String? details,
+  }) async {
+    messageCalls.add((messageId: messageId, reason: reason, details: details));
+    if (reportError != null) throw reportError!;
+  }
+
+  @override
   Future<List<ChannelReport>> getChannelReports({
     required String channelId,
     required int offset,
@@ -1022,10 +1034,12 @@ ChatSummary makeChat(
   String? lastMessage,
   bool? lastMessageIsMine,
   bool unread = false,
+  bool closed = false,
 }) {
   return ChatSummary(
     id: 'ch$i',
     unread: unread,
+    closed: closed,
     spotId: 's1',
     spotTitle: 'Ombrello perso',
     channelName: 'Spotted Pisa',
@@ -1116,8 +1130,10 @@ class FakeChatRepository implements ChatRepository {
   Failure? detailError;
   Failure? messagesError;
   Failure? sendError;
+  Failure? leaveError;
   Completer<void>? gate;
 
+  final leaveCalls = <String>[];
   final startCalls = <String>[];
   final channelChatCalls = <String>[];
   final readCalls = <String>[];
@@ -1147,6 +1163,13 @@ class FakeChatRepository implements ChatRepository {
       for (final c in chats)
         if (c.id == chatId) c.withUnread(unread: false) else c,
     ];
+  }
+
+  @override
+  Future<void> leaveChat(String chatId) async {
+    leaveCalls.add(chatId);
+    if (leaveError != null) throw leaveError!;
+    chats = chats.where((c) => c.id != chatId).toList();
   }
 
   @override
