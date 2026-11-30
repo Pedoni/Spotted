@@ -94,7 +94,6 @@ void main() {
     'Notifiche',
     'Privacy',
     "Condizioni d'uso",
-    'Elimina profilo',
   ];
 
   testWidgets('le voci in arrivo ci sono, spente e con scritto "In arrivo"', (

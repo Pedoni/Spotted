@@ -36,6 +36,13 @@ class FakeAuthRepository implements AuthRepository {
   final passwordChanges = <({String current, String next})>[];
   final emailChanges = <({String current, String email})>[];
 
+  /// Le password con cui si è chiesto di eliminare l'account.
+  final deleteCalls = <String>[];
+
+  /// L'errore con cui fallisce l'eliminazione (dopo il controllo della
+  /// password).
+  Failure? deleteError;
+
   final signInCalls = <({String email, String password})>[];
   final signUpCalls = <Map<String, String>>[];
 
@@ -119,6 +126,18 @@ class FakeAuthRepository implements AuthRepository {
     _setUser(
       AppUser(id: current.id, email: current.email, pendingEmail: newEmail),
     );
+  }
+
+  /// Come Supabase: con la password giusta e senza canali l'utente esce.
+  @override
+  Future<void> deleteAccount({required String currentPassword}) async {
+    deleteCalls.add(currentPassword);
+    if (changeGate != null) await changeGate!.future;
+    if (currentPassword != password) {
+      throw const AuthFailure(AuthFailureReason.wrongPassword);
+    }
+    if (deleteError != null) throw deleteError!;
+    _setUser(null);
   }
 
   @override

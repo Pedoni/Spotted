@@ -5,6 +5,7 @@ import 'package:spotted/features/auth/domain/repositories/auth_repository.dart';
 import 'package:spotted/features/auth/domain/usecases/change_email.dart';
 import 'package:spotted/features/auth/domain/usecases/change_password.dart';
 import 'package:spotted/features/auth/domain/usecases/check_username_available.dart';
+import 'package:spotted/features/auth/domain/usecases/delete_account.dart';
 import 'package:spotted/features/auth/domain/usecases/sign_in.dart';
 import 'package:spotted/features/auth/domain/usecases/sign_up.dart';
 
@@ -243,6 +244,30 @@ void main() {
           currentPassword: '',
           newEmail: 'nuova@b.it',
         ),
+        throwsA(const AuthFailure(AuthFailureReason.invalidInput)),
+      );
+      verifyZeroInteractions(repository);
+    });
+  });
+
+  group('DeleteAccount', () {
+    test('passa la password al repository', () async {
+      when(
+        () => repository.deleteAccount(
+          currentPassword: any(named: 'currentPassword'),
+        ),
+      ).thenAnswer((_) async {});
+
+      await DeleteAccount(repository)(currentPassword: 'vecchia123');
+
+      verify(
+        () => repository.deleteAccount(currentPassword: 'vecchia123'),
+      ).called(1);
+    });
+
+    test('senza password non chiama il server', () {
+      expect(
+        () => DeleteAccount(repository)(currentPassword: ''),
         throwsA(const AuthFailure(AuthFailureReason.invalidInput)),
       );
       verifyZeroInteractions(repository);

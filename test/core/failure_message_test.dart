@@ -33,6 +33,14 @@ void main() {
     );
   });
 
+  test('chi ha dei canali non può eliminare il profilo', () {
+    expect(
+      failureMessage(l10n, const OwnsChannelsFailure()),
+      l10n.errorOwnsChannels,
+    );
+    expect(l10n.errorOwnsChannels, contains('canali'));
+  });
+
   test('i limiti hanno un messaggio per ogni motivo', () {
     expect(
       failureMessage(

@@ -22,6 +22,7 @@ String failureMessage(AppLocalizations l10n, Object error) {
       LimitReason.unansweredMessages => l10n.errorLimitMessages,
       LimitReason.pendingSpots => l10n.errorLimitSpots,
     },
+    OwnsChannelsFailure() => l10n.errorOwnsChannels,
     ValidationFailure() => l10n.errorInvalidInput,
     ConflictFailure() => l10n.errorConflict,
     PermissionFailure() => l10n.errorPermission,

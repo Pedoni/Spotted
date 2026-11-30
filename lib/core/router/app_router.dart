@@ -26,6 +26,7 @@ import 'package:spotted/features/news/presentation/pages/news_detail_page.dart';
 import 'package:spotted/features/profile/presentation/pages/about_page.dart';
 import 'package:spotted/features/profile/presentation/pages/change_email_page.dart';
 import 'package:spotted/features/profile/presentation/pages/change_password_page.dart';
+import 'package:spotted/features/profile/presentation/pages/delete_account_page.dart';
 import 'package:spotted/features/profile/presentation/pages/edit_profile_page.dart';
 import 'package:spotted/features/profile/presentation/pages/profile_page.dart';
 import 'package:spotted/features/spots/presentation/pages/create_spot_page.dart';
@@ -169,6 +170,10 @@ GoRouter appRouter(Ref ref) {
         path: AppRoutes.spotDetail,
         builder: (context, state) =>
             SpotDetailPage(spotId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.deleteAccount,
+        builder: (context, state) => const DeleteAccountPage(),
       ),
       GoRoute(
         path: AppRoutes.adminReports,

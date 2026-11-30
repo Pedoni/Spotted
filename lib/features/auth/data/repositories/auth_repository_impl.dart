@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:spotted/core/error/failure.dart';
+import 'package:spotted/core/error/failure_guard.dart';
 import 'package:spotted/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:spotted/features/auth/domain/entities/app_user.dart';
 import 'package:spotted/features/auth/domain/repositories/auth_repository.dart';
@@ -71,6 +72,23 @@ class AuthRepositoryImpl implements AuthRepository {
     return _guard(() async {
       await _verifyPassword(currentPassword);
       await _dataSource.updateEmail(newEmail);
+    });
+  }
+
+  @override
+  Future<void> deleteAccount({required String currentPassword}) {
+    return _guard(() async {
+      await _verifyPassword(currentPassword);
+      // Una chiamata al database (RPC): i suoi errori (`SP003`, rete) li
+      // traduce `guardFailures`.
+      await guardFailures(_dataSource.deleteAccount);
+      // L'utente non esiste più: si toglie la sessione dal telefono. Se non
+      // riesce non importa, il token non vale comunque più.
+      try {
+        await _dataSource.signOutLocal();
+      } on Exception {
+        // Ignorato di proposito.
+      }
     });
   }
 

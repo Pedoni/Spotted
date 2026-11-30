@@ -85,6 +85,12 @@ final class LimitFailure extends Failure {
   List<Object?> get props => [reason, message];
 }
 
+/// L'utente è proprietario di almeno un canale e così non può eliminare
+/// l'account: deve prima eliminare i canali.
+final class OwnsChannelsFailure extends Failure {
+  const OwnsChannelsFailure([super.message]);
+}
+
 /// Operazione non consentita (es. violazione RLS).
 final class PermissionFailure extends Failure {
   const PermissionFailure([super.message]);
