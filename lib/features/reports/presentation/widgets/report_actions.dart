@@ -38,6 +38,38 @@ Future<void> reportCommentFlow(
   );
 }
 
+/// Segnala una news: chiede il motivo, invia e conferma con un messaggio.
+Future<void> reportNewsFlow(
+  BuildContext context,
+  WidgetRef ref,
+  String newsId,
+) {
+  return _report(
+    context,
+    (draft) => ref.read(reportNewsUseCaseProvider)(
+      newsId: newsId,
+      reason: draft.reason,
+      details: draft.details,
+    ),
+  );
+}
+
+/// Segnala un evento: chiede il motivo, invia e conferma con un messaggio.
+Future<void> reportEventFlow(
+  BuildContext context,
+  WidgetRef ref,
+  String eventId,
+) {
+  return _report(
+    context,
+    (draft) => ref.read(reportEventUseCaseProvider)(
+      eventId: eventId,
+      reason: draft.reason,
+      details: draft.details,
+    ),
+  );
+}
+
 Future<void> _report(
   BuildContext context,
   Future<void> Function(ReportDraft draft) send,

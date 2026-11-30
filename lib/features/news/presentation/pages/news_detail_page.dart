@@ -13,6 +13,7 @@ import 'package:spotted/features/news/presentation/providers/news_actions.dart';
 import 'package:spotted/features/news/presentation/providers/news_providers.dart';
 import 'package:spotted/features/news/presentation/widgets/news_card.dart';
 import 'package:spotted/features/news/presentation/widgets/news_skeletons.dart';
+import 'package:spotted/features/reports/presentation/widgets/report_actions.dart';
 import 'package:spotted/l10n/app_localizations.dart';
 
 /// Una news per intero. Il proprietario del canale può modificarla o
@@ -31,7 +32,10 @@ class NewsDetailPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.newsTitle),
         actions: [
-          if (news.value case final loaded?) _OwnerMenu(news: loaded),
+          if (news.value case final loaded?) ...[
+            _ReportButton(news: loaded),
+            _OwnerMenu(news: loaded),
+          ],
         ],
       ),
       body: news.when(
@@ -50,6 +54,27 @@ class NewsDetailPage extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Segnala": lo vedono tutti tranne il proprietario del canale (che è
+/// l'autore e non segnala sé stesso). Finché non si sa se è il proprietario
+/// non si mostra.
+class _ReportButton extends ConsumerWidget {
+  const _ReportButton({required this.news});
+
+  final ChannelNews news;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final isOwner = ref.watch(isChannelOwnerProvider(news.channelId)).value;
+    if (isOwner != false) return const SizedBox.shrink();
+    return IconButton(
+      tooltip: l10n.report,
+      icon: const Icon(Icons.flag_rounded),
+      onPressed: () => unawaited(reportNewsFlow(context, ref, news.id)),
     );
   }
 }

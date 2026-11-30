@@ -11,6 +11,7 @@ import 'package:spotted/features/reports/domain/entities/report_reason.dart';
 AdminReport makeAdminReport(
   int i, {
   bool comment = false,
+  ReportKind? kind,
   String channelName = 'Spotted Pisa',
   ReportReason reason = ReportReason.spam,
   String? details,
@@ -19,10 +20,17 @@ AdminReport makeAdminReport(
 }) {
   return AdminReport(
     id: 'r$i',
-    kind: comment ? ReportKind.comment : ReportKind.spot,
-    spotId: 's$i',
+    kind: kind ?? (comment ? ReportKind.comment : ReportKind.spot),
+    spotId: switch (kind) {
+      ReportKind.news || ReportKind.event => null,
+      _ => 's$i',
+    },
     spotTitle: 'Spot segnalato $i',
-    content: comment ? 'Testo commento $i' : 'Testo spot $i',
+    content: switch (kind) {
+      ReportKind.news => 'Testo news $i',
+      ReportKind.event => 'Testo evento $i',
+      _ => comment ? 'Testo commento $i' : 'Testo spot $i',
+    },
     reason: reason,
     details: details,
     createdAt: DateTime(2026).subtract(Duration(minutes: i)),

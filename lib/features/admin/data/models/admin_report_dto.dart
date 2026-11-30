@@ -11,13 +11,13 @@ class AdminReportDto {
   const AdminReportDto({
     required this.id,
     required this.kind,
-    required this.spotId,
     required this.spotTitle,
     required this.content,
     required this.reason,
     required this.createdAt,
     required this.channelName,
     required this.channelSlug,
+    this.spotId,
     this.details,
     this.contentStatus,
     this.reportCount = 1,
@@ -28,7 +28,7 @@ class AdminReportDto {
 
   final String id;
   final ReportKind kind;
-  final String spotId;
+  final String? spotId;
   final String spotTitle;
   final String content;
   final ReportReason reason;

@@ -946,6 +946,9 @@ class FakeReportsRepository implements ReportsRepository {
   final spotCalls = <({String spotId, ReportReason reason, String? details})>[];
   final commentCalls =
       <({String commentId, ReportReason reason, String? details})>[];
+  final newsCalls = <({String newsId, ReportReason reason, String? details})>[];
+  final eventCalls =
+      <({String eventId, ReportReason reason, String? details})>[];
   final listCalls = <({String channelId, int offset, int limit})>[];
   final resolveCalls = <({String reportId, ReportResolution resolution})>[];
 
@@ -966,6 +969,26 @@ class FakeReportsRepository implements ReportsRepository {
     String? details,
   }) async {
     commentCalls.add((commentId: commentId, reason: reason, details: details));
+    if (reportError != null) throw reportError!;
+  }
+
+  @override
+  Future<void> reportNews({
+    required String newsId,
+    required ReportReason reason,
+    String? details,
+  }) async {
+    newsCalls.add((newsId: newsId, reason: reason, details: details));
+    if (reportError != null) throw reportError!;
+  }
+
+  @override
+  Future<void> reportEvent({
+    required String eventId,
+    required ReportReason reason,
+    String? details,
+  }) async {
+    eventCalls.add((eventId: eventId, reason: reason, details: details));
     if (reportError != null) throw reportError!;
   }
 

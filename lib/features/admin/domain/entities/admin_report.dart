@@ -8,13 +8,13 @@ class AdminReport extends Equatable {
   const AdminReport({
     required this.id,
     required this.kind,
-    required this.spotId,
     required this.spotTitle,
     required this.content,
     required this.reason,
     required this.createdAt,
     required this.channelName,
     required this.channelSlug,
+    this.spotId,
     this.details,
     this.contentHidden = false,
     this.reportCount = 1,
@@ -23,11 +23,14 @@ class AdminReport extends Equatable {
   final String id;
   final ReportKind kind;
 
-  /// Lo spot segnalato, o quello sotto cui sta il commento segnalato.
-  final String spotId;
+  /// Lo spot segnalato, o quello sotto cui sta il commento segnalato; nullo
+  /// per news ed eventi.
+  final String? spotId;
+
+  /// Il titolo dello spot, della news o dell'evento segnalato.
   final String spotTitle;
 
-  /// Il testo segnalato: dello spot o del commento.
+  /// Il testo segnalato: dello spot, del commento, della news o dell'evento.
   final String content;
   final ReportReason reason;
   final String? details;

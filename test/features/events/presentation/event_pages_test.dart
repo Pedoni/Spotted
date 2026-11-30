@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotted/core/error/failure.dart';
 import 'package:spotted/features/events/domain/entities/channel_event.dart';
+import 'package:spotted/features/reports/domain/entities/report_reason.dart';
 
 import '../../../helpers/fake_events.dart';
 import '../../../helpers/fake_repositories.dart';
@@ -12,6 +13,7 @@ void main() {
   Finder field(String label) => find.widgetWithText(TextFormField, label);
 
   late FakeEventsRepository events;
+  late FakeReportsRepository reports;
 
   /// Canali → il canale → scheda Eventi.
   Future<void> openEventsTab(
@@ -20,8 +22,10 @@ void main() {
     bool owner = true,
   }) async {
     events = FakeEventsRepository(events: seed);
+    reports = FakeReportsRepository();
     await pumpApp(
       tester,
+      reports: reports,
       channels: FakeChannelsRepository(channels: [channel]),
       events: events,
       moderation: FakeModerationRepository(
@@ -242,6 +246,53 @@ void main() {
 
       expect(find.text('Riprova'), findsOneWidget);
       expect(find.byTooltip('Altre azioni'), findsNothing);
+    });
+  });
+
+  group('segnalazione', () {
+    testWidgets('chi non è proprietario segnala l evento', (tester) async {
+      await openEventsTab(tester, seed: [makeEvent(1)], owner: false);
+      await tester.tap(find.text('Evento 1'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Segnala'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Offensivo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Invia segnalazione'));
+      await tester.pumpAndSettle();
+
+      expect(reports.eventCalls.single, (
+        eventId: 'e1',
+        reason: ReportReason.offensive,
+        details: null,
+      ));
+      expect(find.text('Segnalazione inviata'), findsOneWidget);
+    });
+
+    testWidgets('il proprietario non vede Segnala', (tester) async {
+      await openEventsTab(tester, seed: [makeEvent(1)]);
+      await tester.tap(find.text('Evento 1'));
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Segnala'), findsNothing);
+      expect(find.byTooltip('Altre azioni'), findsOneWidget);
+    });
+
+    testWidgets('errore di rete: messaggio generico', (tester) async {
+      await openEventsTab(tester, seed: [makeEvent(1)], owner: false);
+      await tester.tap(find.text('Evento 1'));
+      await tester.pumpAndSettle();
+      reports.reportError = const NetworkFailure();
+
+      await tester.tap(find.byTooltip('Segnala'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Spam'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Invia segnalazione'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Problema di connessione. Riprova.'), findsOneWidget);
     });
   });
 

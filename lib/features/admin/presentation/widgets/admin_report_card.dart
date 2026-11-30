@@ -27,7 +27,17 @@ class AdminReportCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final isComment = report.kind == ReportKind.comment;
+    final kindLabel = switch (report.kind) {
+      ReportKind.spot => l10n.reportOnSpot,
+      ReportKind.comment => l10n.reportOnComment,
+      ReportKind.news => l10n.reportOnNews,
+      ReportKind.event => l10n.reportOnEvent,
+    };
+    final canHide =
+        !report.contentHidden &&
+        report.kind != ReportKind.news &&
+        report.kind != ReportKind.event;
+    final canRemove = report.kind != ReportKind.comment;
     final date = formatDateTime(context, report.createdAt);
     final callback = busy ? null : onAct;
 
@@ -40,7 +50,7 @@ class AdminReportCard extends StatelessWidget {
           children: [
             Text(
               '${report.channelName} · '
-              '${isComment ? l10n.reportOnComment : l10n.reportOnSpot} · $date',
+              '$kindLabel · $date',
               style: theme.textTheme.labelSmall,
             ),
             const SizedBox(height: 8),
@@ -79,14 +89,14 @@ class AdminReportCard extends StatelessWidget {
                       : () => onAct(AdminAction.resolve),
                   child: Text(l10n.reportResolve),
                 ),
-                if (!report.contentHidden)
+                if (canHide)
                   TextButton(
                     onPressed: callback == null
                         ? null
                         : () => onAct(AdminAction.hide),
                     child: Text(l10n.adminHide),
                   ),
-                if (!isComment)
+                if (canRemove)
                   TextButton(
                     onPressed: callback == null
                         ? null
