@@ -81,6 +81,24 @@ class ReportsRemoteDataSource {
     if (!created) throw const NotFoundFailure();
   }
 
+  /// L'RPC restituisce `false` se il messaggio non esiste o l'utente non è
+  /// nella chat.
+  Future<void> reportMessage({
+    required String messageId,
+    required ReportReason reason,
+    String? details,
+  }) async {
+    final created = await _client.rpc<bool>(
+      'report_message',
+      params: {
+        'p_message_id': messageId,
+        'p_reason': reason.name,
+        'p_details': details,
+      },
+    );
+    if (!created) throw const NotFoundFailure();
+  }
+
   Future<List<ChannelReport>> getChannelReports({
     required String channelId,
     required int offset,

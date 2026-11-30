@@ -7,6 +7,7 @@ import 'package:spotted/core/error/failure_message.dart';
 import 'package:spotted/core/router/app_routes.dart';
 import 'package:spotted/core/widgets/empty_state.dart';
 import 'package:spotted/core/widgets/error_view.dart';
+import 'package:spotted/features/chat/domain/entities/chat_message.dart';
 import 'package:spotted/features/chat/domain/entities/chat_summary.dart';
 import 'package:spotted/features/chat/presentation/providers/chat_messages_feed.dart';
 import 'package:spotted/features/chat/presentation/providers/chat_providers.dart';
@@ -16,6 +17,7 @@ import 'package:spotted/features/chat/presentation/widgets/message_bubble.dart';
 import 'package:spotted/features/chat/presentation/widgets/message_composer.dart';
 import 'package:spotted/features/chat/presentation/widgets/system_message_tile.dart';
 import 'package:spotted/features/moderation/presentation/providers/moderation_providers.dart';
+import 'package:spotted/features/reports/presentation/widgets/report_actions.dart';
 import 'package:spotted/l10n/app_localizations.dart';
 
 /// Una chat: lo spot da cui nasce, i messaggi e il campo per scrivere. L'autore
@@ -56,9 +58,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         ),
         actions: [
           // Solo il proprietario, nelle chat con un canale.
-          if (chat.value case final loaded?
-              when loaded.isChannelChat && loaded.iAmAuthor)
-            _BlockMenu(chat: loaded),
+          if (chat.value case final loaded?)
+            if (loaded.isChannelChat && loaded.iAmAuthor)
+              _BlockMenu(chat: loaded)
+            else
+              _LeaveMenu(chat: loaded),
         ],
       ),
       body: chat.when(
@@ -76,7 +80,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           children: [
             _ChatHeader(chat: chat),
             Expanded(child: _Messages(chat: chat)),
-            MessageComposer(chatId: chatId),
+            if (chat.closed)
+              const _ClosedNote()
+            else
+              MessageComposer(chatId: chatId),
           ],
         ),
       ),
@@ -251,7 +258,14 @@ class _Messages extends ConsumerWidget {
               final message = paged.items[index];
               return message.kind.isSystem
                   ? SystemMessageTile(message: message, chat: chat)
-                  : MessageBubble(message: message);
+                  : MessageBubble(
+                      message: message,
+                      onLongPress: message.isMine
+                          ? null
+                          : () => unawaited(
+                              _showMessageActions(context, ref, message),
+                            ),
+                    );
             }
             if (paged.loadMoreFailed) {
               return ListTile(
@@ -354,6 +368,120 @@ class _BlockMenu extends ConsumerWidget {
             value: _BlockAction.block,
             child: Text(l10n.blockUser),
           ),
+      ],
+    );
+  }
+}
+
+/// Tenendo premuto un messaggio dell'altra persona si può segnalarlo.
+Future<void> _showMessageActions(
+  BuildContext context,
+  WidgetRef ref,
+  ChatMessage message,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final report = await showModalBottomSheet<bool>(
+    context: context,
+    builder: (context) => SafeArea(
+      child: ListTile(
+        leading: const Icon(Icons.flag_rounded),
+        title: Text(l10n.reportMessage),
+        onTap: () => Navigator.of(context).pop(true),
+      ),
+    ),
+  );
+  if (report != true || !context.mounted) return;
+  await reportMessageFlow(context, ref, message.id);
+}
+
+/// Al posto del campo per scrivere, quando l'altra persona è uscita.
+class _ClosedNote extends StatelessWidget {
+  const _ClosedNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            const Icon(Icons.lock_outline_rounded, size: 18),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.chatClosedNote,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum _LeaveAction { leave }
+
+/// "Esci dalla chat", con conferma. Chi esce non la vede più; nelle chat tra
+/// persone l'altra non può più scrivere, in quelle con un canale la chat
+/// sparisce per tutti e due.
+class _LeaveMenu extends ConsumerWidget {
+  const _LeaveMenu({required this.chat});
+
+  final ChatSummary chat;
+
+  Future<void> _leave(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.chatLeaveTitle),
+        content: Text(
+          chat.isChannelChat
+              ? l10n.chatLeaveBodyChannel
+              : l10n.chatLeaveBodyPerson,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.chatLeaveConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    // Letto prima dell'attesa: la pagina può sparire mentre si aspetta.
+    final actions = ref.read(chatActionsProvider.notifier);
+    try {
+      await actions.leave(chat.id);
+    } on Exception catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(failureMessage(l10n, error))),
+      );
+      return;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(l10n.chatLeft)));
+    router.pop();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return PopupMenuButton<_LeaveAction>(
+      tooltip: l10n.chatActionsTooltip,
+      onSelected: (_) => unawaited(_leave(context, ref)),
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: _LeaveAction.leave,
+          child: Text(l10n.chatLeaveAction),
+        ),
       ],
     );
   }

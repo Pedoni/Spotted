@@ -20,6 +20,7 @@ class ChatSummaryDto {
     this.kind = ChatKind.spot,
     this.lastMessageKind,
     this.unread = false,
+    this.closed = false,
     this.otherUsername,
     this.lastMessage,
     this.lastMessageAt,
@@ -51,6 +52,10 @@ class ChatSummaryDto {
   @JsonKey(defaultValue: false)
   final bool unread;
 
+  /// Assente nelle risposte di prima: nessuna chat era chiusa.
+  @JsonKey(defaultValue: false)
+  final bool closed;
+
   ChatSummary toEntity() => ChatSummary(
     id: id,
     spotId: spotId,
@@ -67,5 +72,6 @@ class ChatSummaryDto {
     kind: kind,
     lastMessageKind: lastMessageKind,
     unread: unread,
+    closed: closed,
   );
 }

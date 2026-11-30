@@ -37,6 +37,15 @@ abstract interface class ReportsRepository {
     String? details,
   });
 
+  /// Segnala un messaggio di una chat scritto dall'altra persona. Lancia
+  /// `NotFoundFailure` se non esiste o l'utente non è nella chat e
+  /// `PermissionFailure` se è un messaggio suo. Le vede solo l'admin.
+  Future<void> reportMessage({
+    required String messageId,
+    required ReportReason reason,
+    String? details,
+  });
+
   /// Pagina delle segnalazioni aperte del canale, dalla più recente
   /// (proprietario).
   Future<List<ChannelReport>> getChannelReports({

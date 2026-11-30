@@ -441,4 +441,48 @@ void main() {
       );
     });
   });
+
+  group('uscire dalla chat', () {
+    test("chiama l'RPC leave_chat", () async {
+      respondWith(true);
+
+      await dataSource.leaveChat('ch1');
+
+      expect(supabase.lastRequest.url.path, '/rest/v1/rpc/leave_chat');
+      expect(sentBody(), {'p_chat_id': 'ch1'});
+    });
+
+    test('chat inesistente, non dell utente o già lasciata (false)', () async {
+      respondWith(false);
+
+      await expectLater(
+        dataSource.leaveChat('ch1'),
+        throwsA(isA<NotFoundFailure>()),
+      );
+    });
+
+    test('il proprietario di un canale non esce (42501)', () async {
+      supabase = MockSupabase((_) async => postgrestError('42501', 'no'));
+      final repository = ChatRepositoryImpl(
+        ChatRemoteDataSource(supabase.client),
+      );
+
+      await expectLater(
+        repository.leaveChat('cc1'),
+        throwsA(isA<PermissionFailure>()),
+      );
+    });
+
+    test('una chat chiusa dall altra persona ha closed', () async {
+      respondWith([
+        chatRow('ch1', closed: true),
+        chatRow('ch2', closed: false),
+        chatRow('ch3'),
+      ]);
+
+      final chats = await dataSource.getChats(offset: 0, limit: 20);
+
+      expect(chats.map((c) => c.closed), [true, false, false]);
+    });
+  });
 }

@@ -21,6 +21,13 @@ abstract interface class ChatRepository {
   /// Segna la chat come letta (dal lato dell'utente loggato).
   Future<void> markChatRead(String chatId);
 
+  /// Esce dalla chat. In una chat tra persone la chat sparisce per chi esce e
+  /// l'altra persona non può più scriverci; in una chat con un canale sparisce
+  /// per tutti e due (solo l'utente può uscire). Lancia `NotFoundFailure` se la
+  /// chat non esiste, non è dell'utente o è già stata lasciata,
+  /// `PermissionFailure` se l'utente è il proprietario del canale.
+  Future<void> leaveChat(String chatId);
+
   /// Quante chat hanno messaggi non letti.
   Future<int> getUnreadChatsCount();
 

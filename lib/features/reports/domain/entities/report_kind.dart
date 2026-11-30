@@ -1,2 +1,2 @@
 /// Cosa è stato segnalato.
-enum ReportKind { spot, comment, news, event }
+enum ReportKind { spot, comment, news, event, message }

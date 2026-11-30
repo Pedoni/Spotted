@@ -4,6 +4,7 @@ import 'package:spotted/features/reports/domain/entities/report_reason.dart';
 import 'package:spotted/features/reports/domain/report_validators.dart';
 import 'package:spotted/features/reports/domain/usecases/report_comment.dart';
 import 'package:spotted/features/reports/domain/usecases/report_event.dart';
+import 'package:spotted/features/reports/domain/usecases/report_message.dart';
 import 'package:spotted/features/reports/domain/usecases/report_news.dart';
 import 'package:spotted/features/reports/domain/usecases/report_spot.dart';
 
@@ -164,5 +165,37 @@ void main() {
         expect(repository.eventCalls, isEmpty);
       },
     );
+  });
+
+  group('ReportMessage', () {
+    test('toglie gli spazi dai dettagli e segnala il messaggio', () async {
+      final repository = FakeReportsRepository();
+
+      await ReportMessage(repository)(
+        messageId: 'm1',
+        reason: ReportReason.hate,
+        details: '  Minacce  ',
+      );
+
+      expect(repository.messageCalls.single, (
+        messageId: 'm1',
+        reason: ReportReason.hate,
+        details: 'Minacce',
+      ));
+    });
+
+    test('dettagli troppo lunghi: ValidationFailure', () async {
+      final repository = FakeReportsRepository();
+
+      await expectLater(
+        ReportMessage(repository)(
+          messageId: 'm1',
+          reason: ReportReason.spam,
+          details: 'a' * 501,
+        ),
+        throwsA(isA<ValidationFailure>()),
+      );
+      expect(repository.messageCalls, isEmpty);
+    });
   });
 }

@@ -201,6 +201,64 @@ void main() {
     });
   });
 
+  group('reportMessage', () {
+    test("chiama l'RPC report_message", () async {
+      respondWith(true);
+
+      await dataSource.reportMessage(
+        messageId: 'm1',
+        reason: ReportReason.offensive,
+        details: 'Insulti',
+      );
+
+      expect(supabase.lastRequest.url.path, '/rest/v1/rpc/report_message');
+      expect(sentBody(), {
+        'p_message_id': 'm1',
+        'p_reason': 'offensive',
+        'p_details': 'Insulti',
+      });
+    });
+
+    test('messaggio inesistente o chat non dell utente (false)', () async {
+      respondWith(false);
+
+      await expectLater(
+        dataSource.reportMessage(messageId: 'm1', reason: ReportReason.spam),
+        throwsA(isA<NotFoundFailure>()),
+      );
+    });
+
+    test('messaggio proprio (42501): PermissionFailure', () async {
+      supabase = MockSupabase(
+        (_) async =>
+            jsonResponse({'code': '42501', 'message': 'no'}, status: 403),
+      );
+      final repository = ReportsRepositoryImpl(
+        ReportsRemoteDataSource(supabase.client),
+      );
+
+      await expectLater(
+        repository.reportMessage(messageId: 'm1', reason: ReportReason.spam),
+        throwsA(isA<PermissionFailure>()),
+      );
+    });
+
+    test('già segnalato (23505): ConflictFailure', () async {
+      supabase = MockSupabase(
+        (_) async =>
+            jsonResponse({'code': '23505', 'message': 'dup'}, status: 409),
+      );
+      final repository = ReportsRepositoryImpl(
+        ReportsRemoteDataSource(supabase.client),
+      );
+
+      await expectLater(
+        repository.reportMessage(messageId: 'm1', reason: ReportReason.spam),
+        throwsA(isA<ConflictFailure>()),
+      );
+    });
+  });
+
   group('getChannelReports', () {
     test("chiama l'RPC channel_reports_page con paginazione", () async {
       respondWith(<Object>[]);

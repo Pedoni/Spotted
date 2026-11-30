@@ -71,6 +71,21 @@ class ReportsRepositoryImpl implements ReportsRepository {
   }
 
   @override
+  Future<void> reportMessage({
+    required String messageId,
+    required ReportReason reason,
+    String? details,
+  }) {
+    return guardFailures(
+      () => _dataSource.reportMessage(
+        messageId: messageId,
+        reason: reason,
+        details: details,
+      ),
+    );
+  }
+
+  @override
   Future<List<ChannelReport>> getChannelReports({
     required String channelId,
     required int offset,

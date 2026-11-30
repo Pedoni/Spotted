@@ -40,11 +40,13 @@ class _AdminReportsPageState extends ConsumerState<AdminReportsPage> {
         title: Text(switch (report.kind) {
           ReportKind.news => l10n.adminRemoveNewsTitle,
           ReportKind.event => l10n.adminRemoveEventTitle,
+          ReportKind.message => l10n.adminRemoveMessageTitle,
           _ => l10n.adminRemoveTitle,
         }),
         content: Text(switch (report.kind) {
           ReportKind.news => l10n.adminRemoveNewsBody,
           ReportKind.event => l10n.adminRemoveEventBody,
+          ReportKind.message => l10n.adminRemoveMessageBody,
           _ => l10n.adminRemoveBody,
         }),
         actions: [
@@ -81,6 +83,7 @@ class _AdminReportsPageState extends ConsumerState<AdminReportsPage> {
             AdminAction.remove => switch (report.kind) {
               ReportKind.news => l10n.newsRemovedDone,
               ReportKind.event => l10n.eventRemovedDone,
+              ReportKind.message => l10n.messageRemovedDone,
               _ => l10n.spotRemovedDone,
             },
           }),
