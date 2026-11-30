@@ -212,9 +212,11 @@ class ProfilePage extends ConsumerWidget {
           _SoonTile(icon: Icons.privacy_tip_rounded, title: l10n.privacyPolicy),
           _SoonTile(icon: Icons.description_rounded, title: l10n.termsOfUse),
           const SizedBox(height: 24),
-          _SoonTile(
-            icon: Icons.delete_outline_rounded,
-            title: l10n.deleteProfile,
+          ListTile(
+            leading: const Icon(Icons.delete_outline_rounded),
+            title: Text(l10n.deleteProfile),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => unawaited(context.push(AppRoutes.deleteAccount)),
           ),
           ListTile(
             enabled: !signingOut,

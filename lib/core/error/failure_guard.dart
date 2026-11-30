@@ -44,6 +44,8 @@ Failure _fromPostgrest(PostgrestException e) {
     // spot in attesa.
     'SP001' => LimitFailure(LimitReason.unansweredMessages, message),
     'SP002' => LimitFailure(LimitReason.pendingSpots, message),
+    // Eliminare l'account non si può finché si ha un canale.
+    'SP003' => OwnsChannelsFailure(message),
     // PostgREST: JWT scaduto o non valido
     'PGRST301' || 'PGRST303' => SessionExpiredFailure(message),
     _ when message.toLowerCase().contains('jwt') => SessionExpiredFailure(

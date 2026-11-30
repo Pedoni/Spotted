@@ -574,5 +574,18 @@
   "adminRemoveBody": "Lo spot sparisce per tutti e non si può ripristinare, nemmeno dal proprietario del canale.",
   "spotHiddenDone": "Spot nascosto",
   "commentHiddenDone": "Commento nascosto",
-  "spotRemovedDone": "Spot rimosso"
+  "spotRemovedDone": "Spot rimosso",
+  "errorOwnsChannels": "Hai dei canali: eliminali prima di eliminare il profilo.",
+  "deleteAccountIntro": "Eliminare il profilo è definitivo e non si può annullare. Subito spariscono:",
+  "deleteAccountItemSpots": "i tuoi spot, con i commenti e i «mi piace» che hanno ricevuto",
+  "deleteAccountItemComments": "i tuoi commenti",
+  "deleteAccountItemChats": "le tue chat, anche per chi scriveva con te",
+  "deleteAccountItemOther": "i tuoi «mi piace», le iscrizioni ai canali e le segnalazioni che hai fatto",
+  "deleteAccountItemProfile": "il tuo profilo e il tuo username, che torna libero",
+  "deleteAccountOwnsChannels": "Hai dei canali: eliminarli porta via tutto ciò che contengono, quindi va fatto prima, uno per uno.",
+  "deleteAccountPasswordHint": "Per sicurezza ti chiediamo la password attuale.",
+  "deleteAccountSubmit": "Elimina il mio profilo",
+  "deleteAccountConfirmTitle": "Eliminare il profilo?",
+  "deleteAccountConfirmBody": "Spariscono tutti i tuoi contenuti e non puoi recuperarli. Vuoi continuare?",
+  "deleteAccountConfirmAction": "Elimina per sempre"
 }

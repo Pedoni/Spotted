@@ -44,6 +44,19 @@ class AuthRemoteDataSource {
     await _client.auth.signInWithPassword(email: email, password: password);
   }
 
+  /// Cancella l'account e tutto ciò che ha scritto con l'RPC
+  /// `delete_my_account`. Risponde `SP003` se l'utente ha dei canali.
+  Future<void> deleteAccount() {
+    return _client.rpc<void>('delete_my_account');
+  }
+
+  /// Toglie la sessione dal telefono senza chiamare il server: dopo
+  /// l'eliminazione l'utente non esiste più e una richiesta di uscita
+  /// fallirebbe.
+  Future<void> signOutLocal() {
+    return _client.auth.signOut();
+  }
+
   Future<void> updatePassword(String newPassword) {
     return _client.auth.updateUser(UserAttributes(password: newPassword));
   }

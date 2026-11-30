@@ -116,3 +116,27 @@ class ChangeEmailController extends _$ChangeEmailController {
     return !result.hasError;
   }
 }
+
+/// Elimina l'account: `AsyncLoading` mentre è in corso, `AsyncError` (con un
+/// `Failure`) se fallisce.
+@riverpod
+class DeleteAccountController extends _$DeleteAccountController {
+  @override
+  FutureOr<void> build() {}
+
+  /// `true` se l'account è stato eliminato: l'utente è uscito, il router porta
+  /// all'accesso e la pagina da cui si chiama sparisce. Chi chiama usa il
+  /// valore restituito e non rilegge lo stato. `false` se fallisce (l'errore è
+  /// in `state`).
+  Future<bool> submit({required String currentPassword}) async {
+    state = const AsyncLoading();
+    final result = await AsyncValue.guard(
+      () => ref.read(deleteAccountUseCaseProvider)(
+        currentPassword: currentPassword,
+      ),
+    );
+    if (!ref.mounted) return !result.hasError;
+    state = result;
+    return !result.hasError;
+  }
+}

@@ -43,6 +43,15 @@ void main() {
     );
   });
 
+  test('chi ha dei canali (SP003) diventa OwnsChannelsFailure', () {
+    expect(
+      guardFailures<void>(
+        () => throw const PostgrestException(message: 'owns', code: 'SP003'),
+      ),
+      throwsA(isA<OwnsChannelsFailure>()),
+    );
+  });
+
   test('troppi messaggi senza risposta (SP001) diventa LimitFailure', () {
     expect(
       guardFailures<void>(

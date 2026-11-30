@@ -360,4 +360,84 @@ void main() {
 
     expect(repository.currentUser?.pendingEmail, isNull);
   });
+
+  group('eliminazione dell account', () {
+    void verifyOk() =>
+        when(() => dataSource.verifyPassword(any())).thenAnswer((_) async {});
+
+    test('controlla la password, elimina e toglie la sessione', () async {
+      verifyOk();
+      when(() => dataSource.deleteAccount()).thenAnswer((_) async {});
+      when(() => dataSource.signOutLocal()).thenAnswer((_) async {});
+
+      await repository.deleteAccount(currentPassword: 'vecchia');
+
+      verifyInOrder([
+        () => dataSource.verifyPassword('vecchia'),
+        () => dataSource.deleteAccount(),
+        () => dataSource.signOutLocal(),
+      ]);
+    });
+
+    test('password sbagliata: non elimina niente', () {
+      when(() => dataSource.verifyPassword(any())).thenThrow(
+        const AuthApiException(
+          'bad',
+          statusCode: '400',
+          code: 'invalid_credentials',
+        ),
+      );
+
+      expect(
+        repository.deleteAccount(currentPassword: 'sbagliata'),
+        throwsA(
+          isA<AuthFailure>().having(
+            (f) => f.reason,
+            'reason',
+            AuthFailureReason.wrongPassword,
+          ),
+        ),
+      );
+      verifyNever(() => dataSource.deleteAccount());
+      verifyNever(() => dataSource.signOutLocal());
+    });
+
+    test('ha dei canali (SP003): OwnsChannelsFailure, resta dentro', () {
+      verifyOk();
+      when(() => dataSource.deleteAccount()).thenThrow(
+        const PostgrestException(message: 'owns', code: 'SP003'),
+      );
+
+      expect(
+        repository.deleteAccount(currentPassword: 'vecchia'),
+        throwsA(isA<OwnsChannelsFailure>()),
+      );
+      verifyNever(() => dataSource.signOutLocal());
+    });
+
+    test(
+      'se togliere la sessione fallisce, l eliminazione riesce lo stesso',
+      () async {
+        verifyOk();
+        when(() => dataSource.deleteAccount()).thenAnswer((_) async {});
+        when(
+          () => dataSource.signOutLocal(),
+        ).thenThrow(Exception('non importa'));
+
+        await repository.deleteAccount(currentPassword: 'vecchia');
+      },
+    );
+
+    test('errore di rete durante l eliminazione', () {
+      verifyOk();
+      when(
+        () => dataSource.deleteAccount(),
+      ).thenThrow(const SocketException('giù'));
+
+      expect(
+        repository.deleteAccount(currentPassword: 'vecchia'),
+        throwsA(isA<NetworkFailure>()),
+      );
+    });
+  });
 }

@@ -27,6 +27,12 @@ abstract interface class AuthRepository {
     required String newPassword,
   });
 
+  /// Elimina l'account e tutto ciò che l'utente ha scritto (spot, commenti,
+  /// chat, "mi piace", iscrizioni), poi esce. Chiede la password attuale.
+  /// `AuthFailure(wrongPassword)` se è sbagliata; `OwnsChannelsFailure` se
+  /// l'utente ha canali (vanno eliminati prima).
+  Future<void> deleteAccount({required String currentPassword});
+
   /// Chiede di cambiare l'email. Chiede la password attuale. Supabase manda
   /// una conferma: l'indirizzo cambia solo dopo (`AppUser.pendingEmail` lo
   /// dice nel frattempo). `AuthFailure(emailTaken)` se esiste già un account
