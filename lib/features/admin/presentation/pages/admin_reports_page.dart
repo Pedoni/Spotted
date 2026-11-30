@@ -37,8 +37,16 @@ class _AdminReportsPageState extends ConsumerState<AdminReportsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n.adminRemoveTitle),
-        content: Text(l10n.adminRemoveBody),
+        title: Text(switch (report.kind) {
+          ReportKind.news => l10n.adminRemoveNewsTitle,
+          ReportKind.event => l10n.adminRemoveEventTitle,
+          _ => l10n.adminRemoveTitle,
+        }),
+        content: Text(switch (report.kind) {
+          ReportKind.news => l10n.adminRemoveNewsBody,
+          ReportKind.event => l10n.adminRemoveEventBody,
+          _ => l10n.adminRemoveBody,
+        }),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -70,7 +78,11 @@ class _AdminReportsPageState extends ConsumerState<AdminReportsPage> {
               report.kind == ReportKind.comment
                   ? l10n.commentHiddenDone
                   : l10n.spotHiddenDone,
-            AdminAction.remove => l10n.spotRemovedDone,
+            AdminAction.remove => switch (report.kind) {
+              ReportKind.news => l10n.newsRemovedDone,
+              ReportKind.event => l10n.eventRemovedDone,
+              _ => l10n.spotRemovedDone,
+            },
           }),
         ),
       );

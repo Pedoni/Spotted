@@ -13,6 +13,7 @@ import 'package:spotted/features/events/presentation/providers/events_providers.
 import 'package:spotted/features/events/presentation/widgets/event_card.dart';
 import 'package:spotted/features/events/presentation/widgets/event_skeletons.dart';
 import 'package:spotted/features/moderation/presentation/providers/moderation_providers.dart';
+import 'package:spotted/features/reports/presentation/widgets/report_actions.dart';
 import 'package:spotted/l10n/app_localizations.dart';
 
 /// Un evento per intero. Il proprietario del canale può modificarlo o
@@ -31,7 +32,10 @@ class EventDetailPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.eventTitle),
         actions: [
-          if (event.value case final loaded?) _OwnerMenu(event: loaded),
+          if (event.value case final loaded?) ...[
+            _ReportButton(event: loaded),
+            _OwnerMenu(event: loaded),
+          ],
         ],
       ),
       body: event.when(
@@ -51,6 +55,27 @@ class EventDetailPage extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Segnala": lo vedono tutti tranne il proprietario del canale (che è
+/// l'autore e non segnala sé stesso). Finché non si sa se è il proprietario
+/// non si mostra.
+class _ReportButton extends ConsumerWidget {
+  const _ReportButton({required this.event});
+
+  final ChannelEvent event;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final isOwner = ref.watch(isChannelOwnerProvider(event.channelId)).value;
+    if (isOwner != false) return const SizedBox.shrink();
+    return IconButton(
+      tooltip: l10n.report,
+      icon: const Icon(Icons.flag_rounded),
+      onPressed: () => unawaited(reportEventFlow(context, ref, event.id)),
     );
   }
 }

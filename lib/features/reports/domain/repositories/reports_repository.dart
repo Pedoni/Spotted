@@ -21,6 +21,22 @@ abstract interface class ReportsRepository {
     String? details,
   });
 
+  /// Segnala una news. Lancia `NotFoundFailure` se non esiste e
+  /// `PermissionFailure` se chi chiama è il proprietario del canale. Le vede
+  /// solo l'admin.
+  Future<void> reportNews({
+    required String newsId,
+    required ReportReason reason,
+    String? details,
+  });
+
+  /// Segnala un evento (stesse regole di [reportNews]).
+  Future<void> reportEvent({
+    required String eventId,
+    required ReportReason reason,
+    String? details,
+  });
+
   /// Pagina delle segnalazioni aperte del canale, dalla più recente
   /// (proprietario).
   Future<List<ChannelReport>> getChannelReports({

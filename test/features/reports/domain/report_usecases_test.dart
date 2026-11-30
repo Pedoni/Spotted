@@ -3,6 +3,8 @@ import 'package:spotted/core/error/failure.dart';
 import 'package:spotted/features/reports/domain/entities/report_reason.dart';
 import 'package:spotted/features/reports/domain/report_validators.dart';
 import 'package:spotted/features/reports/domain/usecases/report_comment.dart';
+import 'package:spotted/features/reports/domain/usecases/report_event.dart';
+import 'package:spotted/features/reports/domain/usecases/report_news.dart';
 import 'package:spotted/features/reports/domain/usecases/report_spot.dart';
 
 import '../../../helpers/fake_repositories.dart';
@@ -100,6 +102,66 @@ void main() {
           throwsA(isA<ValidationFailure>()),
         );
         expect(repository.commentCalls, isEmpty);
+      },
+    );
+  });
+
+  group('ReportNews e ReportEvent', () {
+    test('toglie gli spazi dai dettagli e segnala la news', () async {
+      final repository = FakeReportsRepository();
+
+      await ReportNews(repository)(
+        newsId: 'n1',
+        reason: ReportReason.spam,
+        details: '  Truffa  ',
+      );
+
+      expect(repository.newsCalls.single, (
+        newsId: 'n1',
+        reason: ReportReason.spam,
+        details: 'Truffa',
+      ));
+    });
+
+    test('dettagli vuoti: nessun dettaglio, per gli eventi', () async {
+      final repository = FakeReportsRepository();
+
+      await ReportEvent(repository)(
+        eventId: 'e1',
+        reason: ReportReason.other,
+        details: '   ',
+      );
+
+      expect(repository.eventCalls.single, (
+        eventId: 'e1',
+        reason: ReportReason.other,
+        details: null,
+      ));
+    });
+
+    test(
+      'dettagli troppo lunghi: ValidationFailure, nessuna richiesta',
+      () async {
+        final repository = FakeReportsRepository();
+
+        await expectLater(
+          ReportNews(repository)(
+            newsId: 'n1',
+            reason: ReportReason.spam,
+            details: 'a' * 501,
+          ),
+          throwsA(isA<ValidationFailure>()),
+        );
+        await expectLater(
+          ReportEvent(repository)(
+            eventId: 'e1',
+            reason: ReportReason.spam,
+            details: 'a' * 501,
+          ),
+          throwsA(isA<ValidationFailure>()),
+        );
+        expect(repository.newsCalls, isEmpty);
+        expect(repository.eventCalls, isEmpty);
       },
     );
   });

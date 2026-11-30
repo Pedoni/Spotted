@@ -47,6 +47,40 @@ class ReportsRemoteDataSource {
     if (!created) throw const NotFoundFailure();
   }
 
+  /// L'RPC restituisce `false` se la news non esiste.
+  Future<void> reportNews({
+    required String newsId,
+    required ReportReason reason,
+    String? details,
+  }) async {
+    final created = await _client.rpc<bool>(
+      'report_news',
+      params: {
+        'p_news_id': newsId,
+        'p_reason': reason.name,
+        'p_details': details,
+      },
+    );
+    if (!created) throw const NotFoundFailure();
+  }
+
+  /// L'RPC restituisce `false` se l'evento non esiste.
+  Future<void> reportEvent({
+    required String eventId,
+    required ReportReason reason,
+    String? details,
+  }) async {
+    final created = await _client.rpc<bool>(
+      'report_event',
+      params: {
+        'p_event_id': eventId,
+        'p_reason': reason.name,
+        'p_details': details,
+      },
+    );
+    if (!created) throw const NotFoundFailure();
+  }
+
   Future<List<ChannelReport>> getChannelReports({
     required String channelId,
     required int offset,

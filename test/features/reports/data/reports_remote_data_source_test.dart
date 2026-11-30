@@ -85,6 +85,122 @@ void main() {
     });
   });
 
+  group('reportNews', () {
+    test("chiama l'RPC report_news", () async {
+      respondWith(true);
+
+      await dataSource.reportNews(
+        newsId: 'x1',
+        reason: ReportReason.spam,
+        details: 'Truffa',
+      );
+
+      expect(supabase.lastRequest.url.path, '/rest/v1/rpc/report_news');
+      expect(sentBody(), {
+        'p_news_id': 'x1',
+        'p_reason': 'spam',
+        'p_details': 'Truffa',
+      });
+    });
+
+    test('contenuto inesistente (false): NotFoundFailure', () async {
+      respondWith(false);
+
+      await expectLater(
+        dataSource.reportNews(newsId: 'x1', reason: ReportReason.other),
+        throwsA(isA<NotFoundFailure>()),
+      );
+    });
+
+    test('già segnalato (23505): ConflictFailure', () async {
+      supabase = MockSupabase(
+        (_) async =>
+            jsonResponse({'code': '23505', 'message': 'dup'}, status: 409),
+      );
+      final repository = ReportsRepositoryImpl(
+        ReportsRemoteDataSource(supabase.client),
+      );
+
+      await expectLater(
+        repository.reportNews(newsId: 'x1', reason: ReportReason.spam),
+        throwsA(isA<ConflictFailure>()),
+      );
+    });
+
+    test('proprietario del canale (42501): PermissionFailure', () async {
+      supabase = MockSupabase(
+        (_) async =>
+            jsonResponse({'code': '42501', 'message': 'no'}, status: 403),
+      );
+      final repository = ReportsRepositoryImpl(
+        ReportsRemoteDataSource(supabase.client),
+      );
+
+      await expectLater(
+        repository.reportNews(newsId: 'x1', reason: ReportReason.spam),
+        throwsA(isA<PermissionFailure>()),
+      );
+    });
+  });
+
+  group('reportEvent', () {
+    test("chiama l'RPC report_event", () async {
+      respondWith(true);
+
+      await dataSource.reportEvent(
+        eventId: 'x1',
+        reason: ReportReason.spam,
+        details: 'Truffa',
+      );
+
+      expect(supabase.lastRequest.url.path, '/rest/v1/rpc/report_event');
+      expect(sentBody(), {
+        'p_event_id': 'x1',
+        'p_reason': 'spam',
+        'p_details': 'Truffa',
+      });
+    });
+
+    test('contenuto inesistente (false): NotFoundFailure', () async {
+      respondWith(false);
+
+      await expectLater(
+        dataSource.reportEvent(eventId: 'x1', reason: ReportReason.other),
+        throwsA(isA<NotFoundFailure>()),
+      );
+    });
+
+    test('già segnalato (23505): ConflictFailure', () async {
+      supabase = MockSupabase(
+        (_) async =>
+            jsonResponse({'code': '23505', 'message': 'dup'}, status: 409),
+      );
+      final repository = ReportsRepositoryImpl(
+        ReportsRemoteDataSource(supabase.client),
+      );
+
+      await expectLater(
+        repository.reportEvent(eventId: 'x1', reason: ReportReason.spam),
+        throwsA(isA<ConflictFailure>()),
+      );
+    });
+
+    test('proprietario del canale (42501): PermissionFailure', () async {
+      supabase = MockSupabase(
+        (_) async =>
+            jsonResponse({'code': '42501', 'message': 'no'}, status: 403),
+      );
+      final repository = ReportsRepositoryImpl(
+        ReportsRemoteDataSource(supabase.client),
+      );
+
+      await expectLater(
+        repository.reportEvent(eventId: 'x1', reason: ReportReason.spam),
+        throwsA(isA<PermissionFailure>()),
+      );
+    });
+  });
+
   group('getChannelReports', () {
     test("chiama l'RPC channel_reports_page con paginazione", () async {
       respondWith(<Object>[]);

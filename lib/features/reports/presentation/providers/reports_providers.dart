@@ -5,6 +5,8 @@ import 'package:spotted/features/reports/data/repositories/reports_repository_im
 import 'package:spotted/features/reports/domain/repositories/reports_repository.dart';
 import 'package:spotted/features/reports/domain/usecases/get_channel_reports.dart';
 import 'package:spotted/features/reports/domain/usecases/report_comment.dart';
+import 'package:spotted/features/reports/domain/usecases/report_event.dart';
+import 'package:spotted/features/reports/domain/usecases/report_news.dart';
 import 'package:spotted/features/reports/domain/usecases/report_spot.dart';
 import 'package:spotted/features/reports/domain/usecases/resolve_report.dart';
 
@@ -25,6 +27,16 @@ ReportSpot reportSpotUseCase(Ref ref) {
 @riverpod
 ReportComment reportCommentUseCase(Ref ref) {
   return ReportComment(ref.watch(reportsRepositoryProvider));
+}
+
+@riverpod
+ReportNews reportNewsUseCase(Ref ref) {
+  return ReportNews(ref.watch(reportsRepositoryProvider));
+}
+
+@riverpod
+ReportEvent reportEventUseCase(Ref ref) {
+  return ReportEvent(ref.watch(reportsRepositoryProvider));
 }
 
 @riverpod

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotted/core/error/failure.dart';
 import 'package:spotted/features/admin/domain/entities/admin_action.dart';
+import 'package:spotted/features/reports/domain/entities/report_kind.dart';
 import 'package:spotted/features/reports/domain/entities/report_reason.dart';
 import 'package:spotted/features/reports/presentation/widgets/report_skeletons.dart';
 
@@ -82,6 +83,81 @@ void main() {
         find.textContaining('Segnalazione su un commento'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('news ed eventi: etichetta, titolo e testo', (tester) async {
+      await openPanel(
+        tester,
+        repository: FakeAdminRepository(
+          admin: true,
+          reports: [
+            makeAdminReport(1, kind: ReportKind.news),
+            makeAdminReport(2, kind: ReportKind.event),
+          ],
+        ),
+      );
+
+      expect(find.textContaining('Segnalazione su una news'), findsOneWidget);
+      expect(find.textContaining('Segnalazione su un evento'), findsOneWidget);
+      expect(find.text('Testo news 1'), findsOneWidget);
+      expect(find.text('Testo evento 2'), findsOneWidget);
+      // Non si nascondono (non hanno uno stato): solo ignora, risolvi, elimina.
+      expect(find.widgetWithText(TextButton, 'Nascondi'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Rimuovi'), findsNWidgets(2));
+    });
+
+    testWidgets('rimuovere una news chiede conferma con il testo giusto', (
+      tester,
+    ) async {
+      await openPanel(
+        tester,
+        repository: FakeAdminRepository(
+          admin: true,
+          reports: [makeAdminReport(1, kind: ReportKind.news)],
+        ),
+      );
+
+      await tester.tap(find.text('Rimuovi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Eliminare la news?'), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Rimuovi'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(admin.actCalls.single, (
+        reportId: 'r1',
+        action: AdminAction.remove,
+      ));
+      expect(find.text('News eliminata'), findsOneWidget);
+    });
+
+    testWidgets('rimuovere un evento: testo e messaggio dell evento', (
+      tester,
+    ) async {
+      await openPanel(
+        tester,
+        repository: FakeAdminRepository(
+          admin: true,
+          reports: [makeAdminReport(1, kind: ReportKind.event)],
+        ),
+      );
+
+      await tester.tap(find.text('Rimuovi'));
+      await tester.pumpAndSettle();
+      expect(find.text("Eliminare l'evento?"), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Rimuovi'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Evento eliminato'), findsOneWidget);
     });
 
     testWidgets('motivo, dettagli e numero di segnalazioni', (tester) async {

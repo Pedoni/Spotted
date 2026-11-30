@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotted/core/error/failure.dart';
 import 'package:spotted/features/news/domain/entities/channel_news.dart';
+import 'package:spotted/features/reports/domain/entities/report_reason.dart';
 
 import '../../../helpers/fake_news.dart';
 import '../../../helpers/fake_repositories.dart';
@@ -12,6 +13,7 @@ void main() {
   Finder field(String label) => find.widgetWithText(TextFormField, label);
 
   late FakeNewsRepository news;
+  late FakeReportsRepository reports;
 
   /// Canali → il canale → scheda News.
   Future<void> openNewsTab(
@@ -20,8 +22,10 @@ void main() {
     bool owner = true,
   }) async {
     news = FakeNewsRepository(news: seed);
+    reports = FakeReportsRepository();
     await pumpApp(
       tester,
+      reports: reports,
       channels: FakeChannelsRepository(channels: [channel]),
       news: news,
       moderation: FakeModerationRepository(
@@ -163,6 +167,50 @@ void main() {
 
       expect(find.text('Riprova'), findsOneWidget);
       expect(find.byTooltip('Altre azioni'), findsNothing);
+    });
+  });
+
+  group('segnalazione', () {
+    testWidgets('chi non è proprietario segnala la news', (tester) async {
+      await openNewsTab(tester, seed: [makeNews(1)], owner: false);
+      await openDetail(tester, 'News 1');
+
+      await tester.tap(find.byTooltip('Segnala'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Spam'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Invia segnalazione'));
+      await tester.pumpAndSettle();
+
+      expect(reports.newsCalls.single, (
+        newsId: 'n1',
+        reason: ReportReason.spam,
+        details: null,
+      ));
+      expect(find.text('Segnalazione inviata'), findsOneWidget);
+    });
+
+    testWidgets('il proprietario non vede Segnala', (tester) async {
+      await openNewsTab(tester, seed: [makeNews(1)]);
+      await openDetail(tester, 'News 1');
+
+      expect(find.byTooltip('Segnala'), findsNothing);
+      expect(find.byTooltip('Altre azioni'), findsOneWidget);
+    });
+
+    testWidgets('già segnalata: messaggio dedicato', (tester) async {
+      await openNewsTab(tester, seed: [makeNews(1)], owner: false);
+      await openDetail(tester, 'News 1');
+      reports.reportError = const ConflictFailure();
+
+      await tester.tap(find.byTooltip('Segnala'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Altro'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Invia segnalazione'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hai già segnalato questo contenuto'), findsOneWidget);
     });
   });
 
